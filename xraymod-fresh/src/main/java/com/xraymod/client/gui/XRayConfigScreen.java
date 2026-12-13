@@ -379,7 +379,48 @@ public class XRayConfigScreen extends Screen {
                 utilitySubTab = 0; init();
             }).dimensions(10, 35, 50, 16).build());
 
+        addDrawableChild(ButtonWidget.builder(
+            Text.literal(utilitySubTab == 1 ? "\u00a7aFast Break" : "\u00a77Fast Break"), btn -> {
+                utilitySubTab = 1; init();
+            }).dimensions(65, 35, 80, 16).build());
+
         if (utilitySubTab == 0) initFlySettings();
+        else if (utilitySubTab == 1) initFastBreakSettings();
+    }
+
+    private void initFastBreakSettings() {
+        boolean on = XRayConfig.instance.utility.fastBreakEnabled;
+        addDrawableChild(ButtonWidget.builder(
+            Text.literal(on ? "\u00a7aON" : "\u00a7cOFF"), btn -> {
+                XRayConfig.instance.utility.fastBreakEnabled = !XRayConfig.instance.utility.fastBreakEnabled;
+                XRayState.fastBreakEnabled = XRayConfig.instance.utility.fastBreakEnabled;
+                XRayConfig.save();
+                init();
+            }).dimensions(90, 60, 50, 16).build());
+
+        addDrawableChild(ButtonWidget.builder(Text.literal("-"), btn -> {
+            XRayConfig.instance.utility.fastBreakSpeed = Math.max(1,
+                XRayConfig.instance.utility.fastBreakSpeed - 1);
+            XRayConfig.save();
+            init();
+        }).dimensions(90, 80, 20, 16).build());
+
+        addDrawableChild(ButtonWidget.builder(
+            Text.literal("x" + XRayConfig.instance.utility.fastBreakSpeed),
+            btn -> {}).dimensions(113, 80, 40, 16).build());
+
+        addDrawableChild(ButtonWidget.builder(Text.literal("+"), btn -> {
+            XRayConfig.instance.utility.fastBreakSpeed = Math.min(10,
+                XRayConfig.instance.utility.fastBreakSpeed + 1);
+            XRayConfig.save();
+            init();
+        }).dimensions(156, 80, 20, 16).build());
+
+        addDrawableChild(ButtonWidget.builder(Text.literal("Reset"), btn -> {
+            XRayConfig.instance.utility.fastBreakSpeed = 3;
+            XRayConfig.save();
+            init();
+        }).dimensions(180, 80, 40, 16).build());
     }
 
     private void initFlySettings() {
@@ -615,13 +656,18 @@ public class XRayConfigScreen extends Screen {
 
         if (activeTab == 2) {
             context.drawText(textRenderer, "Utility", 10, 25, 0xFF00BFFF, true);
-            // Fly panel box
-            context.fill(7, 54, 230, 122, 0x33FFFFFF);
-            context.fill(7, 54, 230, 55, 0x88FFFFFF); // top border
-            // Row labels
-            context.drawText(textRenderer, "Fly", 66, 64, 0xFFFFFFFF, true);
-            context.drawText(textRenderer, "Mode", 66, 84, 0xFFAAAAAA, true);
-            context.drawText(textRenderer, "Speed", 66, 104, 0xFFAAAAAA, true);
+            if (utilitySubTab == 0) {
+                context.fill(7, 54, 230, 122, 0x33FFFFFF);
+                context.fill(7, 54, 230, 55, 0x88FFFFFF);
+                context.drawText(textRenderer, "Fly", 66, 64, 0xFFFFFFFF, true);
+                context.drawText(textRenderer, "Mode", 66, 84, 0xFFAAAAAA, true);
+                context.drawText(textRenderer, "Speed", 66, 104, 0xFFAAAAAA, true);
+            } else if (utilitySubTab == 1) {
+                context.fill(7, 54, 230, 102, 0x33FFFFFF);
+                context.fill(7, 54, 230, 55, 0x88FFFFFF);
+                context.drawText(textRenderer, "Fast Break", 12, 64, 0xFFFFFFFF, true);
+                context.drawText(textRenderer, "Speed", 12, 84, 0xFFAAAAAA, true);
+            }
         }
 
         if (activeTab == 0 || activeTab == 1) {
