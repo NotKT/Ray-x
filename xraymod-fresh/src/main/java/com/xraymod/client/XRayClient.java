@@ -11,6 +11,8 @@ import net.minecraft.client.util.InputUtil;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.text.Text;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.HitResult;
 import org.lwjgl.glfw.GLFW;
 
 public class XRayClient implements ClientModInitializer {
@@ -23,10 +25,12 @@ public class XRayClient implements ClientModInitializer {
 
     private static KeyBinding configKey;
     private static KeyBinding flyKey;
+    private static KeyBinding fastBreakKey;
 
     @Override
     public void onInitializeClient() {
         XRayConfig.load();
+        XRayState.fastBreakEnabled = XRayConfig.instance.utility.fastBreakEnabled;
 
         KeyBinding.Category cat = KeyBinding.Category.create(
             net.minecraft.util.Identifier.of("xraymod", "keys"));
@@ -39,6 +43,8 @@ public class XRayClient implements ClientModInitializer {
             "key.xraymod.config", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_Z, cat));
         flyKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
             "key.xraymod.fly", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_V, cat));
+        fastBreakKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+            "key.xraymod.fastbreak", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, cat));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null || client.world == null) return;
@@ -109,9 +115,31 @@ public class XRayClient implements ClientModInitializer {
                 sendHudMessage(client, "Fly: " + (XRayState.flyEnabled ? "ON" : "OFF"));
             }
 
-            // --- Apply fly every tick ---
             if (XRayState.flyEnabled) {
                 applyFly(client);
+            }
+
+            // --- Fast Break toggle (B key) ---
+            if (fastBreakKey.wasPressed()) {
+                XRayState.fastBreakEnabled = !XRayState.fastBreakEnabled;
+                XRayConfig.instance.utility.fastBreakEnabled = XRayState.fastBreakEnabled;
+                XRayConfig.save();
+                sendHudMessage(client, "Fast Break: " + (XRayState.fastBreakEnabled ? "ON" : "OFF"));
+            }
+
+            // --- Fast Break: extra breaking progress per tick ---
+            if (XRayState.fastBreakEnabled
+                    && client.currentScreen == null
+                    && client.interactionManager != null
+                    && client.options.attackKey.isPressed()
+                    && client.crosshairTarget instanceof BlockHitResult hit
+                    && hit.getType() == HitResult.Type.BLOCK) {
+                int extra = Math.max(0, XRayConfig.instance.utility.fastBreakSpeed - 1);
+                for (int i = 0; i < extra; i++) {
+                    if (client.world.getBlockState(hit.getBlockPos()).isAir()) break;
+                    client.interactionManager.updateBlockBreakingProgress(
+                        hit.getBlockPos(), hit.getSide());
+                }
             }
         });
     }
