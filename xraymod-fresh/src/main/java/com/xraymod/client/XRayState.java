@@ -15,4 +15,5 @@ public class XRayState {
     // Utility
     public static boolean flyEnabled = false;
     public static String flyModule = "Vanilla";
+    public static boolean fastBreakEnabled = false;
 }
