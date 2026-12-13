@@ -2,6 +2,9 @@ package com.xraymod.client.config;
 
 public class UtilityConfig {
     public boolean flyEnabled = false;
-    public float flySpeed = 0.1f;
+    public float flySpeed = 0.05f;
     public String flyModule = "Vanilla"; // Vanilla, Elytra, Jetpack, Glide
+
+    public boolean fastBreakEnabled = false;
+    public int fastBreakSpeed = 3; // block-breaking updates per tick (1 = vanilla)
 }
