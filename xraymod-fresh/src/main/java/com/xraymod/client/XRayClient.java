@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.text.Text;
@@ -26,11 +27,13 @@ public class XRayClient implements ClientModInitializer {
     private static KeyBinding configKey;
     private static KeyBinding flyKey;
     private static KeyBinding fastBreakKey;
+    private static KeyBinding reachKey;
 
     @Override
     public void onInitializeClient() {
         XRayConfig.load();
         XRayState.fastBreakEnabled = XRayConfig.instance.utility.fastBreakEnabled;
+        XRayState.reachEnabled = XRayConfig.instance.utility.reachEnabled;
 
         KeyBinding.Category cat = KeyBinding.Category.create(
             net.minecraft.util.Identifier.of("xraymod", "keys"));
@@ -45,6 +48,8 @@ public class XRayClient implements ClientModInitializer {
             "key.xraymod.fly", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_V, cat));
         fastBreakKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
             "key.xraymod.fastbreak", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, cat));
+        reachKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+            "key.xraymod.reach", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, cat));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null || client.world == null) return;
@@ -127,6 +132,15 @@ public class XRayClient implements ClientModInitializer {
                 sendHudMessage(client, "Fast Break: " + (XRayState.fastBreakEnabled ? "ON" : "OFF"));
             }
 
+            // --- Reach toggle (G key) ---
+            if (reachKey.wasPressed()) {
+                XRayState.reachEnabled = !XRayState.reachEnabled;
+                XRayConfig.instance.utility.reachEnabled = XRayState.reachEnabled;
+                XRayConfig.save();
+                sendHudMessage(client, "Reach: " + (XRayState.reachEnabled ? "ON" : "OFF"));
+            }
+            applyReach(client);
+
             // --- Fast Break: extra breaking progress per tick ---
             if (XRayState.fastBreakEnabled
                     && client.currentScreen == null
@@ -142,6 +156,20 @@ public class XRayClient implements ClientModInitializer {
                 }
             }
         });
+    }
+
+    private void applyReach(MinecraftClient client) {
+        if (client.player == null) return;
+        var block = client.player.getAttributeInstance(EntityAttributes.BLOCK_INTERACTION_RANGE);
+        var entity = client.player.getAttributeInstance(EntityAttributes.ENTITY_INTERACTION_RANGE);
+        if (block == null || entity == null) return;
+        double b = 4.5, e = 3.0;
+        if (XRayState.reachEnabled) {
+            b = XRayConfig.instance.utility.reachDistance;
+            e = XRayConfig.instance.utility.reachDistance;
+        }
+        if (block.getBaseValue() != b) block.setBaseValue(b);
+        if (entity.getBaseValue() != e) entity.setBaseValue(e);
     }
 
     private void applyFly(MinecraftClient client) {
