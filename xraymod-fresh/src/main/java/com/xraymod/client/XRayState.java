@@ -16,4 +16,5 @@ public class XRayState {
     public static boolean flyEnabled = false;
     public static String flyModule = "Vanilla";
     public static boolean fastBreakEnabled = false;
+    public static boolean reachEnabled = false;
 }
