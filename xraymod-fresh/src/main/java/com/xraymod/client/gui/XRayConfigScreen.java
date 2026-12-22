@@ -384,8 +384,49 @@ public class XRayConfigScreen extends Screen {
                 utilitySubTab = 1; init();
             }).dimensions(65, 35, 80, 16).build());
 
+        addDrawableChild(ButtonWidget.builder(
+            Text.literal(utilitySubTab == 2 ? "\u00a7aReach" : "\u00a77Reach"), btn -> {
+                utilitySubTab = 2; init();
+            }).dimensions(150, 35, 50, 16).build());
+
         if (utilitySubTab == 0) initFlySettings();
         else if (utilitySubTab == 1) initFastBreakSettings();
+        else if (utilitySubTab == 2) initReachSettings();
+    }
+
+    private void initReachSettings() {
+        boolean on = XRayConfig.instance.utility.reachEnabled;
+        addDrawableChild(ButtonWidget.builder(
+            Text.literal(on ? "\u00a7aON" : "\u00a7cOFF"), btn -> {
+                XRayConfig.instance.utility.reachEnabled = !XRayConfig.instance.utility.reachEnabled;
+                XRayState.reachEnabled = XRayConfig.instance.utility.reachEnabled;
+                XRayConfig.save();
+                init();
+            }).dimensions(90, 60, 50, 16).build());
+
+        addDrawableChild(ButtonWidget.builder(Text.literal("-"), btn -> {
+            XRayConfig.instance.utility.reachDistance = Math.max(3.0f,
+                XRayConfig.instance.utility.reachDistance - 0.5f);
+            XRayConfig.save();
+            init();
+        }).dimensions(90, 80, 20, 16).build());
+
+        addDrawableChild(ButtonWidget.builder(
+            Text.literal(String.format("%.1f", XRayConfig.instance.utility.reachDistance)),
+            btn -> {}).dimensions(113, 80, 40, 16).build());
+
+        addDrawableChild(ButtonWidget.builder(Text.literal("+"), btn -> {
+            XRayConfig.instance.utility.reachDistance = Math.min(12.0f,
+                XRayConfig.instance.utility.reachDistance + 0.5f);
+            XRayConfig.save();
+            init();
+        }).dimensions(156, 80, 20, 16).build());
+
+        addDrawableChild(ButtonWidget.builder(Text.literal("Reset"), btn -> {
+            XRayConfig.instance.utility.reachDistance = 6.0f;
+            XRayConfig.save();
+            init();
+        }).dimensions(180, 80, 40, 16).build());
     }
 
     private void initFastBreakSettings() {
@@ -667,6 +708,11 @@ public class XRayConfigScreen extends Screen {
                 context.fill(7, 54, 226, 55, 0x88FFFFFF);
                 context.drawText(textRenderer, "Fast Break", 12, 64, 0xFFFFFFFF, true);
                 context.drawText(textRenderer, "Speed", 12, 84, 0xFFAAAAAA, true);
+            } else if (utilitySubTab == 2) {
+                context.fill(7, 54, 226, 102, 0x33FFFFFF);
+                context.fill(7, 54, 226, 55, 0x88FFFFFF);
+                context.drawText(textRenderer, "Reach", 12, 64, 0xFFFFFFFF, true);
+                context.drawText(textRenderer, "Distance", 12, 84, 0xFFAAAAAA, true);
             }
         }
 
