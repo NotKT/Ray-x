@@ -384,20 +384,9 @@ public class XRayConfigScreen extends Screen {
                 utilitySubTab = 1; init();
             }).dimensions(65, 35, 80, 16).build());
 
-        if (utilitySubTab == 0) {
-    // Fly: 3 rows, widest row ends at x=250 (Glide button)
-    context.fill(7, 54, 256, 122, 0x33FFFFFF);
-    context.fill(7, 54, 256, 55, 0x88FFFFFF);
-    context.drawText(textRenderer, "Fly", 12, 64, 0xFFFFFFFF, true);
-    context.drawText(textRenderer, "Mode", 12, 84, 0xFFAAAAAA, true);
-    context.drawText(textRenderer, "Speed", 12, 104, 0xFFAAAAAA, true);
-} else if (utilitySubTab == 1) {
-    // Fast Break: 2 rows, widest row ends at x=220 (Reset button)
-    context.fill(7, 54, 226, 102, 0x33FFFFFF);
-    context.fill(7, 54, 226, 55, 0x88FFFFFF);
-    context.drawText(textRenderer, "Fast Break", 12, 64, 0xFFFFFFFF, true);
-    context.drawText(textRenderer, "Speed", 12, 84, 0xFFAAAAAA, true);
-}
+        if (utilitySubTab == 0) initFlySettings();
+        else if (utilitySubTab == 1) initFastBreakSettings();
+    }
 
     private void initFastBreakSettings() {
         boolean on = XRayConfig.instance.utility.fastBreakEnabled;
@@ -668,14 +657,14 @@ public class XRayConfigScreen extends Screen {
         if (activeTab == 2) {
             context.drawText(textRenderer, "Utility", 10, 25, 0xFF00BFFF, true);
             if (utilitySubTab == 0) {
-                context.fill(7, 54, 230, 122, 0x33FFFFFF);
-                context.fill(7, 54, 230, 55, 0x88FFFFFF);
-                context.drawText(textRenderer, "Fly", 66, 64, 0xFFFFFFFF, true);
-                context.drawText(textRenderer, "Mode", 66, 84, 0xFFAAAAAA, true);
-                context.drawText(textRenderer, "Speed", 66, 104, 0xFFAAAAAA, true);
+                context.fill(7, 54, 256, 122, 0x33FFFFFF);
+                context.fill(7, 54, 256, 55, 0x88FFFFFF);
+                context.drawText(textRenderer, "Fly", 12, 64, 0xFFFFFFFF, true);
+                context.drawText(textRenderer, "Mode", 12, 84, 0xFFAAAAAA, true);
+                context.drawText(textRenderer, "Speed", 12, 104, 0xFFAAAAAA, true);
             } else if (utilitySubTab == 1) {
-                context.fill(7, 54, 230, 102, 0x33FFFFFF);
-                context.fill(7, 54, 230, 55, 0x88FFFFFF);
+                context.fill(7, 54, 226, 102, 0x33FFFFFF);
+                context.fill(7, 54, 226, 55, 0x88FFFFFF);
                 context.drawText(textRenderer, "Fast Break", 12, 64, 0xFFFFFFFF, true);
                 context.drawText(textRenderer, "Speed", 12, 84, 0xFFAAAAAA, true);
             }
